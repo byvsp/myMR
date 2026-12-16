@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import html2canvas from 'html2canvas';
 import { jsPDF } from 'jspdf';
 import {
@@ -13,14 +13,17 @@ import {
   Columns2,
   Maximize2,
   MoveHorizontal,
+  KeyRound,
 } from 'lucide-react';
 import type { MonthlyReturnData, TeacherRosterRow } from '../types/mr';
 import {
   buildDefaultMRBaseName,
   saveMRToDrive,
 } from '../lib/googleDrive';
+import { reconnectGoogleDrive } from '../lib/firebase';
 import { clearLocalDraft } from '../lib/db';
 import { useUiLang } from '../lib/usageAndTheme';
+import { NetworkStatusBadge } from '../components/NetworkStatusBadge';
 import {
   computeStudentTotals,
   formatDateDDMMYYYY,
@@ -49,10 +52,24 @@ export const PreviewAndPrintPage: React.FC<PreviewAndPrintPageProps> = ({
   const page4Ref = useRef<HTMLElement>(null);
 
   const [savingDrive, setSavingDrive] = useState(false);
+  const [reconnectingDrive, setReconnectingDrive] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState<string | null>(null);
   const [driveError, setDriveError] = useState<string | null>(null);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [twoPageView, setTwoPageView] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (showSaveModal) setShowSaveModal(false);
+      else if (postSavePrompt) {
+        setPostSavePrompt(null);
+        onGoToDashboard();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  });
 
   const handleFitWidth = (useTwoPages = twoPageView) => {
     const targetPx = useTwoPages ? 8.5 * 96 * 2 + 40 : 8.5 * 96;
@@ -135,6 +152,7 @@ export const PreviewAndPrintPage: React.FC<PreviewAndPrintPageProps> = ({
             .querySelectorAll<HTMLElement>('.legal-page-sheet, .legal-page-landscape')
             .forEach((node) => {
               node.style.boxShadow = 'none';
+              node.style.transform = 'none';
             });
         },
       });
@@ -264,6 +282,29 @@ export const PreviewAndPrintPage: React.FC<PreviewAndPrintPageProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <NetworkStatusBadge lang={uiLang} />
+
+            {/* Quick Page Jump Pills */}
+            <div className="inline-flex items-center gap-0.5 rounded-xl border border-slate-200 bg-slate-50 p-1 dark:border-slate-700 dark:bg-slate-800">
+              {[
+                { label: uiLang === 'ta' ? 'ப.1' : 'P1', ref: page1Ref },
+                { label: uiLang === 'ta' ? 'ப.2' : 'P2', ref: page2Ref },
+                { label: uiLang === 'ta' ? 'ப.3' : 'P3', ref: page3Ref },
+                { label: uiLang === 'ta' ? 'ப.4' : 'P4', ref: page4Ref },
+              ].map((pg) => (
+                <button
+                  key={pg.label}
+                  type="button"
+                  onClick={() =>
+                    pg.ref.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  }
+                  className="rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-700 hover:bg-white hover:text-teal dark:text-slate-200 dark:hover:bg-slate-700"
+                >
+                  {pg.label}
+                </button>
+              ))}
+            </div>
+
             {/* Chrome-like Zoom, Fit & 2-Page Controls */}
             <div className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 px-1.5 py-1 dark:border-slate-700 dark:bg-slate-800">
               <button
@@ -351,16 +392,50 @@ export const PreviewAndPrintPage: React.FC<PreviewAndPrintPageProps> = ({
           </div>
         )}
         {driveError && (
-          <div className="mx-auto mt-2.5 max-w-7xl rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs text-red-700">
-            {driveError}
+          <div className="mx-auto mt-2.5 flex max-w-7xl flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-xs text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300">
+            <span>{driveError}</span>
+            <button
+              type="button"
+              onClick={async () => {
+                setReconnectingDrive(true);
+                try {
+                  await reconnectGoogleDrive();
+                  setDriveError(null);
+                  setShowSaveModal(true);
+                } catch (err: unknown) {
+                  setDriveError(
+                    err instanceof Error ? err.message : 'Could not reconnect Google Drive.'
+                  );
+                } finally {
+                  setReconnectingDrive(false);
+                }
+              }}
+              disabled={reconnectingDrive}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-teal px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-teal/90 disabled:opacity-60"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              {reconnectingDrive
+                ? uiLang === 'ta'
+                  ? 'இணைக்கிறது...'
+                  : 'Reconnecting...'
+                : uiLang === 'ta'
+                ? 'Google Drive மீண்டும் இணை'
+                : 'Reconnect Google Drive'}
+            </button>
           </div>
         )}
       </div>
 
       {/* Save to Google Drive Filename Modal */}
       {showSaveModal && (
-        <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-navy/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:border dark:border-slate-800 dark:bg-slate-900">
+        <div
+          onClick={() => setShowSaveModal(false)}
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-navy/50 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:border dark:border-slate-800 dark:bg-slate-900"
+          >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
               <h3 className="text-sm font-bold text-slate-900 font-tamil dark:text-white">
                 Save to Google Drive (Lumetaro - MR forms)
@@ -412,8 +487,17 @@ export const PreviewAndPrintPage: React.FC<PreviewAndPrintPageProps> = ({
 
       {/* Post-Save Print Prompt Modal */}
       {postSavePrompt && (
-        <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-navy/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:border dark:border-slate-800 dark:bg-slate-900">
+        <div
+          onClick={() => {
+            setPostSavePrompt(null);
+            onGoToDashboard();
+          }}
+          className="no-print fixed inset-0 z-50 flex items-center justify-center bg-navy/50 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl dark:border dark:border-slate-800 dark:bg-slate-900"
+          >
             <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
               <CheckCircle2 className="h-5 w-5" />
               <h3 className="text-sm font-bold text-slate-900 font-tamil dark:text-white">
@@ -1151,10 +1235,22 @@ export const PreviewAndPrintPage: React.FC<PreviewAndPrintPageProps> = ({
           </section>
 
           {/* ================= LEGAL PAGE 4: மாணவர் வருகை பற்றிய விபரம் (LANDSCAPE) ================= */}
-          <section
-            ref={page4Ref}
-            className="legal-page-landscape font-tamil text-[9px] leading-tight text-black flex flex-col justify-between"
+          <div
+            className={
+              twoPageView
+                ? 'flex w-[8.5in] h-[14in] items-center justify-center'
+                : ''
+            }
           >
+            <section
+              ref={page4Ref}
+              style={
+                twoPageView
+                  ? { transform: 'rotate(-90deg)', transformOrigin: 'center center' }
+                  : undefined
+              }
+              className="legal-page-landscape shrink-0 font-tamil text-[9px] leading-tight text-black flex flex-col justify-between"
+            >
             <div className="flex flex-1 flex-col">
               <h2 className="text-center text-[15px] font-bold">
                 மாணவர் வருகை பற்றிய விபரம்
@@ -1330,7 +1426,8 @@ export const PreviewAndPrintPage: React.FC<PreviewAndPrintPageProps> = ({
                 தலைமை ஆசிரியர் கையொப்பம்
               </div>
             </div>
-          </section>
+            </section>
+          </div>
         </div>
       </div>
     </div>

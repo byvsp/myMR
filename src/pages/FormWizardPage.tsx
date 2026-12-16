@@ -1,13 +1,18 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
+  ArrowUp,
+  ArrowDown,
   Eye,
   Plus,
   Trash2,
   Info,
   RotateCcw,
   X,
+  Check,
+  Pencil,
+  ChevronUp,
 } from 'lucide-react';
 import type {
   KudikanakkuGroup4,
@@ -22,6 +27,7 @@ import { useUiLang } from '../lib/usageAndTheme';
 import { TamilPhoneticInput } from '../components/TamilPhoneticInput';
 import { NumericInput } from '../components/NumericInput';
 import { CommonTypingBar } from '../components/CommonTypingBar';
+import { NetworkStatusBadge } from '../components/NetworkStatusBadge';
 import {
   computeStudentTotals,
   createDefaultPodhu,
@@ -128,6 +134,59 @@ export const FormWizardPage: React.FC<FormWizardPageProps> = ({
   const [modalClassName, setModalClassName] = useState('VI');
   const [modalSectionCountText, setModalSectionCountText] = useState('1');
   const [showAdminInfo, setShowAdminInfo] = useState(false);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const adminInfoRef = useRef<HTMLDivElement>(null);
+  // Keep ALL teachers collapsed by default; only clicking Edit expands a teacher card
+  const [expandedTeacherIds, setExpandedTeacherIds] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (showClearConfirm) setShowClearConfirm(false);
+      else if (showAddClassModal) setShowAddClassModal(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showClearConfirm, showAddClassModal]);
+
+  const allTeachersExpanded =
+    data.teacherDetails.length > 0 &&
+    data.teacherDetails.every((t) => expandedTeacherIds.has(t.id));
+
+  const handleToggleExpandAllTeachers = () => {
+    if (allTeachersExpanded) {
+      setExpandedTeacherIds(new Set());
+    } else {
+      setExpandedTeacherIds(new Set(data.teacherDetails.map((t) => t.id)));
+    }
+  };
+
+  const toggleTeacherExpanded = (id: string) => {
+    setExpandedTeacherIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (!showAdminInfo) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowAdminInfo(false);
+    };
+    const onMouseDown = (e: MouseEvent) => {
+      if (adminInfoRef.current && !adminInfoRef.current.contains(e.target as Node)) {
+        setShowAdminInfo(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onMouseDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onMouseDown);
+    };
+  }, [showAdminInfo]);
 
   // Save immediately on open so even a newly started MR appears in Dashboard as In Progress
   useEffect(() => {
@@ -169,15 +228,15 @@ export const FormWizardPage: React.FC<FormWizardPageProps> = ({
   const labelCls =
     'mb-1 block text-xs font-semibold text-slate-800 dark:text-slate-200 font-tamil';
   const inputCls =
-    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 focus:border-teal focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100';
+    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs text-slate-900 transition focus:border-teal focus:ring-2 focus:ring-teal/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100';
 
-  // Clears ONLY the active section's data
+  // Clears ONLY the active section's data (confirmed via styled modal)
   const handleClearCurrentSection = () => {
-    const msg =
-      uiLang === 'ta'
-        ? 'இந்தப் பிரிவில் உள்ள விவரங்களை மட்டும் அழிக்கவா?'
-        : 'Clear all data filled in this section only?';
-    if (!window.confirm(msg)) return;
+    setShowClearConfirm(true);
+  };
+
+  const executeClearCurrentSection = () => {
+    setShowClearConfirm(false);
 
     if (step === 1) {
       setData((prev) => ({
@@ -397,13 +456,12 @@ export const FormWizardPage: React.FC<FormWizardPageProps> = ({
   };
 
   const addTeacherRow = () => {
+    const newRow = createEmptyTeacherRow(data.teacherDetails.length);
     setData((prev) => ({
       ...prev,
-      teacherDetails: [
-        ...prev.teacherDetails,
-        createEmptyTeacherRow(prev.teacherDetails.length),
-      ],
+      teacherDetails: [...prev.teacherDetails, newRow],
     }));
+    setExpandedTeacherIds((prev) => new Set(prev).add(newRow.id));
   };
 
   const removeTeacherRow = (index: number) => {
@@ -411,6 +469,17 @@ export const FormWizardPage: React.FC<FormWizardPageProps> = ({
       ...prev,
       teacherDetails: prev.teacherDetails.filter((_, idx) => idx !== index),
     }));
+  };
+
+  const moveTeacherRow = (index: number, direction: -1 | 1) => {
+    setData((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.teacherDetails.length) return prev;
+      const next = [...prev.teacherDetails];
+      const [moved] = next.splice(index, 1);
+      next.splice(target, 0, moved);
+      return { ...prev, teacherDetails: next };
+    });
   };
 
   const updateStudentRow = (index: number, patch: Partial<StudentAttendanceRow>) => {
@@ -467,36 +536,54 @@ export const FormWizardPage: React.FC<FormWizardPageProps> = ({
             </div>
           </div>
 
-          {/* Only ONE per-section Clear button */}
-          <button
-            type="button"
-            onClick={handleClearCurrentSection}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-          >
-            <RotateCcw className="h-3.5 w-3.5 text-teal" />
-            {uiLang === 'ta' ? 'இந்தப் பிரிவை அழி' : 'Clear Section Data'}
-          </button>
+          {/* Right controls: Network badge + Only ONE per-section Clear button */}
+          <div className="flex items-center gap-2.5">
+            <NetworkStatusBadge lang={uiLang} />
+            <button
+              type="button"
+              onClick={handleClearCurrentSection}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            >
+              <RotateCcw className="h-3.5 w-3.5 text-teal" />
+              {uiLang === 'ta' ? 'இந்தப் பிரிவை அழி' : 'Clear Section Data'}
+            </button>
+          </div>
         </div>
 
-        {/* 3-Step Navigation */}
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-2 px-6 pb-3 sm:grid-cols-3">
+        {/* Sticky Section Stepper with Progress Check */}
+        <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-6 pb-3 sm:grid sm:grid-cols-3">
           {steps.map((s) => {
             const active = step === s.id;
+            const hasProgress =
+              (s.id === 1 && Boolean(data.podhu.schoolPlace || data.podhu.adminOfficePlace)) ||
+              (s.id === 2 && data.teacherDetails.length > 0) ||
+              (s.id === 3 && data.studentAttendance.length > 0);
             return (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setStep(s.id)}
-                className={`rounded-xl border px-3 py-2 text-left transition ${
+                className={`flex min-w-[200px] sm:min-w-0 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition ${
                   active
                     ? 'border-teal bg-teal text-white shadow-sm'
                     : 'border-slate-200 bg-softblue/50 text-slate-900 hover:bg-softblue dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-800'
                 }`}
               >
-                <div className="text-[11px] font-bold uppercase tracking-wide opacity-80">
-                  {s.title}
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wide opacity-80">
+                    {s.title}
+                  </div>
+                  <div className="text-xs font-semibold font-tamil">{s.subtitle}</div>
                 </div>
-                <div className="text-xs font-semibold font-tamil">{s.subtitle}</div>
+                {hasProgress && (
+                  <span
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${
+                      active ? 'bg-white/20 text-white' : 'bg-teal/15 text-teal'
+                    }`}
+                  >
+                    <Check className="h-3 w-3" />
+                  </span>
+                )}
               </button>
             );
           })}
@@ -575,7 +662,7 @@ export const FormWizardPage: React.FC<FormWizardPageProps> = ({
                     }
                   />
                 </div>
-                <div className="relative">
+                <div className="relative" ref={adminInfoRef}>
                   <div className="mb-1.5 flex items-center gap-1.5">
                     <label className="text-xs font-bold text-slate-800 font-tamil dark:text-slate-100">
                       நிர்வாகியின் விலாச ஊர்
@@ -1187,7 +1274,10 @@ export const FormWizardPage: React.FC<FormWizardPageProps> = ({
                     {data.kudikanakku.rows.map((row, rIdx) => {
                       const rowTot = sumKudikanakkuRowTotals(row);
                       return (
-                        <tr key={row.id}>
+                        <tr
+                          key={row.id}
+                          className="even:bg-softblue/30 hover:bg-softblue/50 dark:even:bg-slate-800/35 dark:hover:bg-slate-800/60"
+                        >
                           <td className="border border-slate-300 p-1.5 text-left font-semibold text-slate-800 dark:border-slate-700 dark:text-slate-200">
                             {row.label}
                           </td>
@@ -1231,14 +1321,31 @@ export const FormWizardPage: React.FC<FormWizardPageProps> = ({
                   ஆசிரியர்கள் பற்றிய விபரம் (பக்கம் 2 &amp; 3)
                 </h2>
               </div>
-              <button
-                type="button"
-                onClick={addTeacherRow}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-teal/30 bg-softblue px-3 py-1.5 text-xs font-semibold text-teal hover:bg-teal hover:text-white dark:bg-slate-800"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                {uiLang === 'ta' ? 'ஆசிரியர் சேர்க்க' : 'Add Teacher Row'}
-              </button>
+              <div className="flex flex-wrap items-center gap-2">
+                {data.teacherDetails.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleToggleExpandAllTeachers}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                  >
+                    {allTeachersExpanded
+                      ? uiLang === 'ta'
+                        ? 'அனைத்தையும் சுருக்கு'
+                        : 'Collapse All'
+                      : uiLang === 'ta'
+                      ? 'அனைத்தையும் விரி'
+                      : 'Expand All'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={addTeacherRow}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-teal/30 bg-softblue px-3 py-1.5 text-xs font-semibold text-teal hover:bg-teal hover:text-white dark:bg-slate-800"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  {uiLang === 'ta' ? 'ஆசிரியர் சேர்க்க' : 'Add Teacher Row'}
+                </button>
+              </div>
             </div>
 
             <div className="grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
@@ -1280,27 +1387,84 @@ export const FormWizardPage: React.FC<FormWizardPageProps> = ({
                   : 'No teachers in list. Click Add Teacher Row to add staff.'}
               </div>
             ) : (
-              <div className="space-y-4">
-                {data.teacherDetails.map((teacher, idx) => (
+              <div className="space-y-3">
+                {data.teacherDetails.map((teacher, idx) => {
+                  const isExpanded = expandedTeacherIds.has(teacher.id);
+                  return (
                   <div
                     key={teacher.id}
                     className="space-y-3 rounded-xl border border-slate-200 bg-softblue/30 p-4 dark:border-slate-700 dark:bg-slate-800/50"
                   >
-                    <div className="flex items-center justify-between border-b border-slate-200/70 pb-2 dark:border-slate-700">
-                      <span className="text-xs font-bold text-slate-900 font-tamil dark:text-white">
-                        வரிசை எண் {idx + 1} {teacher.name ? `— ${teacher.name}` : ''}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => removeTeacherRow(idx)}
-                        className="inline-flex items-center gap-1 text-xs text-red-600 hover:underline"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        {uiLang === 'ta' ? 'நீக்கு' : 'Remove'}
-                      </button>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="text-xs font-bold text-slate-900 font-tamil dark:text-white">
+                          வரிசை எண் {idx + 1} {teacher.name ? `— ${teacher.name}` : ''}
+                        </span>
+                        {!isExpanded && (teacher.designation || teacher.classesHandled || teacher.basicPay) && (
+                          <p className="mt-0.5 text-[11px] text-slate-600 font-tamil dark:text-slate-300">
+                            {[
+                              teacher.designation,
+                              teacher.classesHandled ? `வகுப்பு: ${teacher.classesHandled}` : '',
+                              teacher.basicPay ? `ஊதியம்: ₹${teacher.basicPay}` : '',
+                            ]
+                              .filter(Boolean)
+                              .join(' • ')}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => toggleTeacherExpanded(teacher.id)}
+                          className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                            isExpanded
+                              ? 'border-teal bg-teal text-white'
+                              : 'border-teal/30 bg-white text-teal hover:bg-teal hover:text-white dark:bg-slate-900'
+                          }`}
+                        >
+                          {isExpanded ? (
+                            <>
+                              <ChevronUp className="h-3.5 w-3.5" />
+                              {uiLang === 'ta' ? 'சுருக்கு' : 'Done'}
+                            </>
+                          ) : (
+                            <>
+                              <Pencil className="h-3 w-3" />
+                              {uiLang === 'ta' ? 'திருத்து' : 'Edit'}
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveTeacherRow(idx, -1)}
+                          disabled={idx === 0}
+                          title={uiLang === 'ta' ? 'மேலே நகர்த்து' : 'Move Up'}
+                          className="rounded p-1 text-slate-600 hover:bg-white disabled:opacity-30 dark:text-slate-300 dark:hover:bg-slate-700"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => moveTeacherRow(idx, 1)}
+                          disabled={idx === data.teacherDetails.length - 1}
+                          title={uiLang === 'ta' ? 'கீழே நகர்த்து' : 'Move Down'}
+                          className="rounded p-1 text-slate-600 hover:bg-white disabled:opacity-30 dark:text-slate-300 dark:hover:bg-slate-700"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeTeacherRow(idx)}
+                          className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          {uiLang === 'ta' ? 'நீக்கு' : 'Remove'}
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    {isExpanded && (
+                    <div className="grid grid-cols-1 gap-4 border-t border-slate-200/70 pt-3 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-700">
                       <div>
                         <label className={labelCls}>ஆசிரியர் பெயர்</label>
                         <TamilPhoneticInput
@@ -1532,8 +1696,10 @@ export const FormWizardPage: React.FC<FormWizardPageProps> = ({
                         />
                       </div>
                     </div>
+                    )}
                   </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
@@ -1701,7 +1867,10 @@ export const FormWizardPage: React.FC<FormWizardPageProps> = ({
                   </thead>
                   <tbody>
                     {data.studentAttendance.map((row, idx) => (
-                      <tr key={row.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <tr
+                        key={row.id}
+                        className="even:bg-softblue/30 hover:bg-softblue/50 dark:even:bg-slate-800/35 dark:hover:bg-slate-800/60"
+                      >
                         <td className="border border-slate-300 px-2 py-1 font-bold text-slate-900 dark:border-slate-700 dark:text-white">
                           {row.className}
                         </td>
@@ -1826,8 +1995,14 @@ export const FormWizardPage: React.FC<FormWizardPageProps> = ({
 
       {/* Add Class Modal */}
       {showAddClassModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/50 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:border dark:border-slate-800 dark:bg-slate-900">
+        <div
+          onClick={() => setShowAddClassModal(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-navy/50 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:border dark:border-slate-800 dark:bg-slate-900"
+          >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
               <h3 className="text-sm font-bold text-slate-900 font-tamil dark:text-white">
                 {uiLang === 'ta' ? 'புதிய வகுப்பு சேர்க்க' : 'Add Class'}
@@ -1890,6 +2065,59 @@ export const FormWizardPage: React.FC<FormWizardPageProps> = ({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Styled In-App Clear Section Confirmation Modal */}
+      {showClearConfirm && (
+        <div
+          onClick={() => setShowClearConfirm(false)}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-navy/50 p-4 backdrop-blur-sm"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
+                  <RotateCcw className="h-4 w-4" />
+                </div>
+                <h3 className="text-sm font-bold text-slate-900 font-tamil dark:text-white">
+                  {uiLang === 'ta' ? 'இந்தப் பிரிவின் தரவை அழிக்கவா?' : 'Clear This Section Data?'}
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowClearConfirm(false)}
+                className="rounded-lg p-1 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="mt-3 text-xs leading-relaxed text-slate-700 font-tamil dark:text-slate-300">
+              {uiLang === 'ta'
+                ? 'தற்போது திறந்துள்ள இந்தப் பிரிவில் உள்ள விவரங்கள் மட்டுமே அழிக்கப்படும். மற்ற பிரிவுகளின் தரவு பாதுகாப்பாக இருக்கும்.'
+                : 'Only the data filled in this active section will be cleared. Other sections remain untouched.'}
+            </p>
+            <div className="mt-5 flex justify-end gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowClearConfirm(false)}
+                className="rounded-xl border border-slate-300 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                {uiLang === 'ta' ? 'ரத்து செய்' : 'Cancel'}
+              </button>
+              <button
+                type="button"
+                onClick={executeClearCurrentSection}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-xs font-semibold text-white hover:bg-red-700"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                {uiLang === 'ta' ? 'அழி' : 'Clear Section'}
+              </button>
+            </div>
           </div>
         </div>
       )}

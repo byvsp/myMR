@@ -13,6 +13,7 @@ import {
   doc,
   getDoc,
   setDoc,
+  deleteDoc,
   collection,
   getDocs,
 } from 'firebase/firestore';
@@ -77,6 +78,11 @@ export function storeDriveAccessToken(token: string): void {
   sessionStorage.setItem(DRIVE_TOKEN_EXPIRY_KEY, String(Date.now() + 55 * 60 * 1000));
 }
 
+export function clearStoredDriveAccessToken(): void {
+  sessionStorage.removeItem(DRIVE_TOKEN_KEY);
+  sessionStorage.removeItem(DRIVE_TOKEN_EXPIRY_KEY);
+}
+
 export function getStoredDriveAccessToken(): string | null {
   const token = sessionStorage.getItem(DRIVE_TOKEN_KEY);
   const expiry = Number(sessionStorage.getItem(DRIVE_TOKEN_EXPIRY_KEY) || '0');
@@ -118,9 +124,13 @@ export async function ensureDriveAccessToken(): Promise<string> {
   return token;
 }
 
+export async function reconnectGoogleDrive(): Promise<string> {
+  clearStoredDriveAccessToken();
+  return ensureDriveAccessToken();
+}
+
 export async function signOutUser(): Promise<void> {
-  sessionStorage.removeItem(DRIVE_TOKEN_KEY);
-  sessionStorage.removeItem(DRIVE_TOKEN_EXPIRY_KEY);
+  clearStoredDriveAccessToken();
   await firebaseSignOut(auth);
 }
 
@@ -249,6 +259,14 @@ export async function fetchAllTeachersForAdmin(): Promise<{
     profile: d.data() as SchoolProfile,
   }));
   return { records, latencyMs };
+}
+
+/**
+ * Admin-only: deletes a teacher's Firestore profile document so on next sign-in
+ * the teacher goes through onboarding and recreates their profile.
+ */
+export async function deleteTeacherProfileForAdmin(uid: string): Promise<void> {
+  await deleteDoc(doc(firestore, 'teachers', uid));
 }
 
 const ADMIN_HIDDEN_LOCAL_KEY = 'lumetaro_admin_hidden_teachers';

@@ -5,8 +5,8 @@ service cloud.firestore {
       // Teachers can read/write only their own document;
       // Replace the admin email below before publishing to Firebase Console.
       allow read, write: if request.auth != null && request.auth.uid == userId;
-      allow read: if request.auth != null
-                  && request.auth.token.email.lower() == 'replace_with_your_admin_email';
+      allow read, delete: if request.auth != null
+                          && request.auth.token.email.lower() == 'replace_with_your_admin_email';
     }
 
     match /admin/{docId} {

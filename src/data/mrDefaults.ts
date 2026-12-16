@@ -311,3 +311,60 @@ export function createNewMRFromProfile(
     updatedAt: now.toISOString(),
   };
 }
+
+/**
+ * Creates a fresh Monthly Return for the next calendar month from a previously saved return,
+ * carrying forward each class/section's closing roll into the new month's opening roll.
+ */
+export function rolloverMRToNextMonth(prev: MonthlyReturnData): MonthlyReturnData {
+  const now = new Date();
+  const prevIdx = TAMIL_MONTHS.indexOf(prev.month);
+  let nextMonth = TAMIL_MONTHS[now.getMonth()];
+  let nextYear = Number(prev.year) || now.getFullYear();
+
+  if (prevIdx !== -1) {
+    if (prevIdx === TAMIL_MONTHS.length - 1) {
+      nextMonth = TAMIL_MONTHS[0];
+      nextYear = (Number(prev.year) || now.getFullYear()) + 1;
+    } else {
+      nextMonth = TAMIL_MONTHS[prevIdx + 1];
+    }
+  }
+
+  const studentAttendance: StudentAttendanceRow[] = (prev.studentAttendance || []).map(
+    (row, idx) => {
+      const carryBoys = Number(row.closingBoys) || 0;
+      const carryGirls = Number(row.closingGirls) || 0;
+      return {
+        ...createEmptyStudentRow(row.className, row.sectionName || ''),
+        id: `stu-${Date.now()}-${idx}`,
+        openingBoys: carryBoys,
+        openingGirls: carryGirls,
+        closingBoys: carryBoys,
+        closingGirls: carryGirls,
+      };
+    }
+  );
+
+  return {
+    month: nextMonth,
+    year: String(nextYear),
+    podhu: {
+      ...prev.podhu,
+      workingDaysThisMonth: 0,
+      beoVisitDate: '',
+      auditDate: '',
+    },
+    kudikanakku: JSON.parse(JSON.stringify(prev.kudikanakku)) as KudikanakkuData,
+    workingTeachersCounts: { ...prev.workingTeachersCounts },
+    teacherDetails: (prev.teacherDetails || []).map((t) => ({
+      ...t,
+      leaveDetails: '',
+      remarks: '',
+    })),
+    studentAttendance,
+    declarationPlace: prev.declarationPlace || prev.podhu.schoolPlace || '',
+    declarationDate: now.toISOString().slice(0, 10),
+    updatedAt: now.toISOString(),
+  };
+}

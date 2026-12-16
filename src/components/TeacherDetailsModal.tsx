@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, Trash2, Save } from 'lucide-react';
+import { X, Plus, Trash2, Save, ArrowUp, ArrowDown, Pencil, ChevronUp } from 'lucide-react';
 import type { SchoolCategory, SchoolProfile, TeacherRosterRow } from '../types/mr';
 import { createEmptyTeacherRow, ROMAN_CLASSES } from '../data/mrDefaults';
 import { useUiLang } from '../lib/usageAndTheme';
@@ -23,6 +23,7 @@ export const TeacherDetailsModal: React.FC<TeacherDetailsModalProps> = ({
   const [profile, setProfile] = useState<SchoolProfile>(initialProfile);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (open) {
@@ -33,17 +34,50 @@ export const TeacherDetailsModal: React.FC<TeacherDetailsModalProps> = ({
           ...t,
         })),
       });
+      // Always keep all teachers collapsed by default; only Edit button opens a card
+      setExpandedIds(new Set());
       setError(null);
     }
   }, [open, initialProfile]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && !saving) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, saving, onClose]);
+
   if (!open) return null;
 
+  const allExpanded =
+    profile.teachers.length > 0 && profile.teachers.every((t) => expandedIds.has(t.id));
+
+  const handleToggleExpandAll = () => {
+    if (allExpanded) {
+      setExpandedIds(new Set());
+    } else {
+      setExpandedIds(new Set(profile.teachers.map((t) => t.id)));
+    }
+  };
+
+  const toggleExpanded = (id: string) => {
+    setExpandedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
   const addTeacherRow = () => {
+    const newTeacher = createEmptyTeacherRow(profile.teachers.length);
     setProfile((prev) => ({
       ...prev,
-      teachers: [...prev.teachers, createEmptyTeacherRow(prev.teachers.length)],
+      teachers: [...prev.teachers, newTeacher],
     }));
+    setExpandedIds((prev) => new Set(prev).add(newTeacher.id));
   };
 
   const updateTeacher = (id: string, patch: Partial<TeacherRosterRow>) => {
@@ -58,6 +92,17 @@ export const TeacherDetailsModal: React.FC<TeacherDetailsModalProps> = ({
       ...prev,
       teachers: prev.teachers.filter((t) => t.id !== id),
     }));
+  };
+
+  const moveTeacher = (index: number, direction: -1 | 1) => {
+    setProfile((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.teachers.length) return prev;
+      const next = [...prev.teachers];
+      const [moved] = next.splice(index, 1);
+      next.splice(target, 0, moved);
+      return { ...prev, teachers: next };
+    });
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -76,11 +121,17 @@ export const TeacherDetailsModal: React.FC<TeacherDetailsModalProps> = ({
 
   const labelCls = 'mb-1 block text-xs font-semibold text-slate-800 dark:text-slate-200 font-tamil';
   const inputClass =
-    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-teal focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100';
+    'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 transition focus:border-teal focus:ring-2 focus:ring-teal/20 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy/50 p-3 backdrop-blur-sm">
-      <div className="flex max-h-[94vh] w-[96vw] max-w-7xl flex-col rounded-2xl bg-white shadow-2xl dark:border dark:border-slate-800 dark:bg-slate-900">
+    <div
+      onClick={() => !saving && onClose()}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-navy/50 p-3 backdrop-blur-sm"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="flex max-h-[94vh] w-[96vw] max-w-7xl flex-col rounded-2xl bg-white shadow-2xl dark:border dark:border-slate-800 dark:bg-slate-900"
+      >
         <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4 dark:border-slate-800">
           <div>
             <h2 className="text-lg font-bold text-slate-900 font-tamil dark:text-white">
@@ -152,7 +203,9 @@ export const TeacherDetailsModal: React.FC<TeacherDetailsModalProps> = ({
                   />
                 </div>
                 <div>
-                  <label className={labelCls}>ஒன்றியம்</label>
+                  <label className={labelCls}>
+                    {uiLang === 'ta' ? 'ஒன்றியம் (Block)' : 'Block (ஒன்றியம்)'}
+                  </label>
                   <TamilPhoneticInput
                     value={profile.block}
                     onChange={(v) => setProfile({ ...profile, block: v })}
@@ -190,14 +243,31 @@ export const TeacherDetailsModal: React.FC<TeacherDetailsModalProps> = ({
                       : 'Add teachers who appear on Pages 2–3 of the Monthly Return.'}
                   </p>
                 </div>
-                <button
-                  type="button"
-                  onClick={addTeacherRow}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-teal/30 bg-softblue px-3.5 py-2 text-xs font-semibold text-teal transition hover:bg-teal hover:text-white dark:bg-slate-800"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  {uiLang === 'ta' ? 'ஆசிரியர் சேர்க்க' : 'Add Teacher'}
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  {profile.teachers.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={handleToggleExpandAll}
+                      className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    >
+                      {allExpanded
+                        ? uiLang === 'ta'
+                          ? 'அனைத்தையும் சுருக்கு'
+                          : 'Collapse All'
+                        : uiLang === 'ta'
+                        ? 'அனைத்தையும் விரி'
+                        : 'Expand All'}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={addTeacherRow}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-teal/30 bg-softblue px-3.5 py-2 text-xs font-semibold text-teal transition hover:bg-teal hover:text-white dark:bg-slate-800"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    {uiLang === 'ta' ? 'ஆசிரியர் சேர்க்க' : 'Add Teacher'}
+                  </button>
+                </div>
               </div>
 
               {profile.teachers.length === 0 ? (
@@ -207,27 +277,84 @@ export const TeacherDetailsModal: React.FC<TeacherDetailsModalProps> = ({
                     : 'No teachers added yet.'}
                 </div>
               ) : (
-                <div className="space-y-4">
-                  {profile.teachers.map((teacher, idx) => (
-                    <div
-                      key={teacher.id}
-                      className="space-y-3 rounded-xl border border-slate-200 bg-softblue/40 p-4 dark:border-slate-700 dark:bg-slate-800/60"
-                    >
-                      <div className="flex items-center justify-between border-b border-slate-200/70 pb-2 dark:border-slate-700">
-                        <span className="text-xs font-bold text-slate-900 font-tamil dark:text-white">
-                          ஆசிரியர் #{idx + 1} {teacher.name ? `— ${teacher.name}` : ''}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => removeTeacher(teacher.id)}
-                          className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                          {uiLang === 'ta' ? 'நீக்கு' : 'Remove'}
-                        </button>
-                      </div>
+                <div className="space-y-3">
+                  {profile.teachers.map((teacher, idx) => {
+                    const isExpanded = expandedIds.has(teacher.id);
+                    return (
+                      <div
+                        key={teacher.id}
+                        className="space-y-3 rounded-xl border border-slate-200 bg-softblue/40 p-4 dark:border-slate-700 dark:bg-slate-800/60"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <span className="text-xs font-bold text-slate-900 font-tamil dark:text-white">
+                              ஆசிரியர் #{idx + 1} {teacher.name ? `— ${teacher.name}` : ''}
+                            </span>
+                            {!isExpanded && (teacher.designation || teacher.classesHandled || teacher.basicPay) && (
+                              <p className="mt-0.5 text-[11px] text-slate-600 font-tamil dark:text-slate-300">
+                                {[
+                                  teacher.designation,
+                                  teacher.classesHandled ? `வகுப்பு: ${teacher.classesHandled}` : '',
+                                  teacher.basicPay ? `ஊதியம்: ₹${teacher.basicPay}` : '',
+                                ]
+                                  .filter(Boolean)
+                                  .join(' • ')}
+                              </p>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => toggleExpanded(teacher.id)}
+                              className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                                isExpanded
+                                  ? 'border-teal bg-teal text-white'
+                                  : 'border-teal/30 bg-white text-teal hover:bg-teal hover:text-white dark:bg-slate-900'
+                              }`}
+                            >
+                              {isExpanded ? (
+                                <>
+                                  <ChevronUp className="h-3.5 w-3.5" />
+                                  {uiLang === 'ta' ? 'சுருக்கு' : 'Done'}
+                                </>
+                              ) : (
+                                <>
+                                  <Pencil className="h-3 w-3" />
+                                  {uiLang === 'ta' ? 'திருத்து' : 'Edit'}
+                                </>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveTeacher(idx, -1)}
+                              disabled={idx === 0}
+                              title={uiLang === 'ta' ? 'மேலே நகர்த்து' : 'Move Up'}
+                              className="rounded p-1 text-slate-600 hover:bg-white disabled:opacity-30 dark:text-slate-300 dark:hover:bg-slate-700"
+                            >
+                              <ArrowUp className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => moveTeacher(idx, 1)}
+                              disabled={idx === profile.teachers.length - 1}
+                              title={uiLang === 'ta' ? 'கீழே நகர்த்து' : 'Move Down'}
+                              className="rounded p-1 text-slate-600 hover:bg-white disabled:opacity-30 dark:text-slate-300 dark:hover:bg-slate-700"
+                            >
+                              <ArrowDown className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => removeTeacher(teacher.id)}
+                              className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                              {uiLang === 'ta' ? 'நீக்கு' : 'Remove'}
+                            </button>
+                          </div>
+                        </div>
 
-                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        {isExpanded && (
+                          <div className="grid grid-cols-1 gap-4 border-t border-slate-200/70 pt-3 sm:grid-cols-2 lg:grid-cols-4 dark:border-slate-700">
                         <div>
                           <label className={labelCls}>ஆசிரியர் பெயர்</label>
                           <TamilPhoneticInput
@@ -473,8 +600,10 @@ export const TeacherDetailsModal: React.FC<TeacherDetailsModalProps> = ({
                           />
                         </div>
                       </div>
-                    </div>
-                  ))}
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               )}
             </div>

@@ -13,15 +13,19 @@ import {
   RefreshCw,
   Keyboard,
   Palette,
+  Type,
 } from 'lucide-react';
 import type { SchoolProfile, UsageStats } from '../types/mr';
 import {
   ACCENT_THEMES,
+  applyTextSize,
   compressProfileImage,
+  getInitialTextSize,
   getTamilOskEnabled,
   setTamilOskEnabled,
   useUiLang,
   type AccentColorId,
+  type TextSizeMode,
   type ThemeMode,
 } from '../lib/usageAndTheme';
 import { ensureDriveAccessToken, getStoredDriveAccessToken } from '../lib/firebase';
@@ -73,6 +77,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
       : 'Drive access token expired or not active in this tab. Click Verify to reconnect.'
   );
   const [tamilOskEnabled, setTamilOskState] = useState<boolean>(() => getTamilOskEnabled());
+  const [textSize, setTextSize] = useState<TextSizeMode>(() => getInitialTextSize());
+
+  const handleChangeTextSize = (next: TextSizeMode) => {
+    setTextSize(next);
+    applyTextSize(next);
+  };
 
   const handleToggleOsk = (enabled: boolean) => {
     setTamilOskState(enabled);
@@ -256,7 +266,9 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                 />
               </div>
               <div>
-                <label className={labelCls}>ஒன்றியம்</label>
+                <label className={labelCls}>
+                  {uiLang === 'ta' ? 'ஒன்றியம் (Block)' : 'Block (ஒன்றியம்)'}
+                </label>
                 <TamilPhoneticInput
                   value={form.block}
                   onChange={(v) => setForm({ ...form, block: v })}
@@ -385,6 +397,50 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
                     </button>
                   );
                 })}
+              </div>
+            </div>
+
+            {/* Text Size Comfort Setting */}
+            <div className="flex flex-wrap items-center justify-between gap-4 py-4">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-softblue text-teal dark:bg-slate-800">
+                  <Type className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold text-slate-900 font-tamil dark:text-white">
+                    {uiLang === 'ta' ? 'எழுத்து அளவு' : 'Text Size'}
+                  </p>
+                  <p className="text-xs text-slate-700 font-tamil dark:text-slate-400">
+                    {uiLang === 'ta'
+                      ? 'படிவங்கள் மற்றும் தமிழ் எழுத்துகளைப் படிக்க வசதியான அளவைத் தேர்ந்தெடுக்கவும்.'
+                      : 'Choose comfortable UI & Tamil label text scaling (print size stays unchanged).'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="inline-flex rounded-xl border border-slate-200 bg-softblue/60 p-1 dark:border-slate-700 dark:bg-slate-800">
+                <button
+                  type="button"
+                  onClick={() => handleChangeTextSize('normal')}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    textSize === 'normal'
+                      ? 'bg-white text-navy shadow-sm dark:bg-slate-900 dark:text-white'
+                      : 'text-slate-600 hover:text-navy dark:text-slate-400 dark:hover:text-white'
+                  }`}
+                >
+                  {uiLang === 'ta' ? 'A (சாதாரண)' : 'A Normal'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleChangeTextSize('large')}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    textSize === 'large'
+                      ? 'bg-teal text-white shadow-sm'
+                      : 'text-slate-600 hover:text-navy dark:text-slate-400 dark:hover:text-white'
+                  }`}
+                >
+                  {uiLang === 'ta' ? 'A+ (பெரியது)' : 'A+ Large'}
+                </button>
               </div>
             </div>
 

@@ -102,12 +102,136 @@ const CONSONANTS: Record<string, string> = {
 
 const PULLI = '்';
 
+// Built-in offline Tamil dictionary for common school, MR form, month, and TN district words
+const OFFLINE_TAMIL_DICT: Record<string, string[]> = {
+  // Tamil & English Month Names
+  january: ['ஜனவரி'],
+  janavari: ['ஜனவரி'],
+  february: ['பிப்ரவரி'],
+  febravari: ['பிப்ரவரி'],
+  march: ['மார்ச்'],
+  maarch: ['மார்ச்'],
+  april: ['ஏப்ரல்'],
+  may: ['மே'],
+  june: ['ஜூன்'],
+  joom: ['ஜூன்'],
+  july: ['ஜூலை'],
+  joolai: ['ஜூலை'],
+  august: ['ஆகஸ்ட்'],
+  september: ['செப்டம்பர்'],
+  october: ['அக்டோபர்'],
+  november: ['நவம்பர்'],
+  december: ['டிசம்பர்'],
+  disambar: ['டிசம்பர்'],
+  matham: ['மாதம்'],
+  maatham: ['மாதம்'],
+  madham: ['மாதம்'],
+  // School & MR Form Vocabulary
+  palli: ['பள்ளி'],
+  thodakkapalli: ['தொடக்கப்பள்ளி'],
+  nadunilaipalli: ['நடுநிலைப்பள்ளி'],
+  uyarnilaipalli: ['உயர்நிலைப்பள்ளி'],
+  ooratchi: ['ஊராட்சி'],
+  ondriyam: ['ஒன்றியம்'],
+  ondriam: ['ஒன்றியம்'],
+  vattaram: ['வட்டாரம்'],
+  mavattam: ['மாவட்டம்'],
+  aasiriyar: ['ஆசிரியர்'],
+  asiriyar: ['ஆசிரியர்'],
+  thalamai: ['தலைமை'],
+  thalaimaiaasiriyar: ['தலைமை ஆசிரியர்'],
+  thunai: ['துணை'],
+  idainilai: ['இடைநிலை'],
+  pattadhari: ['பட்டதாரி'],
+  manavar: ['மாணவர்'],
+  maanavar: ['மாணவர்'],
+  aan: ['ஆண்'],
+  pen: ['பெண்'],
+  vaguppu: ['வகுப்பு'],
+  pirivu: ['பிரிவு'],
+  varugai: ['வருகை'],
+  padhivu: ['பதிவு'],
+  pathivu: ['பதிவு'],
+  kudikanakku: ['குடிக்கணக்கு'],
+  gramam: ['கிராமம்'],
+  sontham: ['சொந்தம்'],
+  vaadagai: ['வாடகை'],
+  nirandharam: ['நிரந்தரம்'],
+  tharkalikam: ['தற்காலிகம்'],
+  motham: ['மொத்தம்'],
+  kurippu: ['குறிப்பு'],
+  vidumurai: ['விடுமுறை'],
+  viduppu: ['விடுப்பு'],
+  kalvi: ['கல்வி'],
+  thamil: ['தமிழ்'],
+  tamil: ['தமிழ்'],
+  aangilam: ['ஆங்கிலம்'],
+  kanitham: ['கணிதம்'],
+  ariviyal: ['அறிவியல்'],
+  samugam: ['சமூகம்'],
+  hindu: ['இந்து'],
+  indhu: ['இந்து'],
+  muslim: ['முஸ்லிம்'],
+  christian: ['கிறிஸ்தவர்'],
+  aam: ['ஆம்'],
+  illai: ['இல்லை'],
+  sari: ['சரி'],
+  vanakkam: ['வணக்கம்'],
+  nanri: ['நன்றி'],
+  // Major Tamil Nadu Districts
+  chennai: ['சென்னை'],
+  madurai: ['மதுரை'],
+  coimbatore: ['கோயம்புத்தூர்'],
+  kovai: ['கோவை'],
+  trichy: ['திருச்சி'],
+  tiruchirappalli: ['திருச்சிராப்பள்ளி'],
+  salem: ['சேலம்'],
+  erode: ['ஈரோடு'],
+  tirunelveli: ['திருநெல்வேலி'],
+  vellore: ['வேலூர்'],
+  thanjavur: ['தஞ்சாவூர்'],
+  thanjai: ['தஞ்சை'],
+  tiruppur: ['திருப்பூர்'],
+  dindigul: ['திண்டுக்கல்'],
+  karur: ['கரூர்'],
+  namakkal: ['நாமக்கல்'],
+  theni: ['தேனி'],
+  virudhunagar: ['விருதுநகர்'],
+  sivaganga: ['சிவகங்கை'],
+  ramanathapuram: ['ராமநாதபுரம்'],
+  thoothukudi: ['தூத்துக்குடி'],
+  kanyakumari: ['கன்னியாகுமரி'],
+  krishnagiri: ['கிருஷ்ணகிரி'],
+  dharmapuri: ['தர்மபுரி'],
+  cuddalore: ['கடலூர்'],
+  villupuram: ['விழுப்புரம்'],
+  nagapattinam: ['நாகப்பட்டினம்'],
+  tiruvarur: ['திருவாரூர்'],
+  perambalur: ['பெரம்பலூர்'],
+  ariyalur: ['அரியலூர்'],
+  pudukkottai: ['புதுக்கோட்டை'],
+  nilgiris: ['நீலகிரி'],
+  kanchipuram: ['காஞ்சிபுரம்'],
+  tiruvallur: ['திருவள்ளூர்'],
+  tiruvannamalai: ['திருவண்ணாமலை'],
+  chengalpattu: ['செங்கல்பட்டு'],
+  tenkasi: ['தென்காசி'],
+  kallakurichi: ['கள்ளக்குறிச்சி'],
+  ranipet: ['ராணிப்பேட்டை'],
+  tirupattur: ['திருப்பத்தூர்'],
+  mayiladuthurai: ['மயிலாடுதுறை'],
+};
+
 const CLUSTER_KEYS = Object.keys(CLUSTERS).sort((a, b) => b.length - a.length);
 const CONSONANT_KEYS = Object.keys(CONSONANTS).sort((a, b) => b.length - a.length);
 const VOWEL_KEYS = Object.keys(VOWELS).sort((a, b) => b.length - a.length);
 
 export function transliterateWordToTamil(input: string): string {
   if (!input) return '';
+  const dictMatches = OFFLINE_TAMIL_DICT[input.toLowerCase()];
+  if (dictMatches && dictMatches.length > 0) {
+    return dictMatches[0];
+  }
   let result = '';
   let i = 0;
 
@@ -221,8 +345,9 @@ export function transliterateWordToTamil(input: string): string {
  */
 export function getTamilCandidates(word: string): string[] {
   if (!word || !/^[A-Za-z]+$/.test(word)) return [];
+  const dictMatches = OFFLINE_TAMIL_DICT[word.toLowerCase()] || [];
   const primary = transliterateWordToTamil(word);
-  const variants = new Set<string>([primary]);
+  const variants = new Set<string>([...dictMatches, primary]);
 
   if (word.includes('l')) {
     variants.add(transliterateWordToTamil(word.replace(/l/g, 'L')));

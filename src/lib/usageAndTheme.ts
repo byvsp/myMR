@@ -14,7 +14,18 @@ export const TYPING_LANG_EVENT = 'lumetaro-typing-lang-change';
 export type ThemeMode = 'light' | 'dark';
 export type UiLang = 'ta' | 'en';
 export type TypingLang = 'ta' | 'en';
-export type AccentColorId = 'teal' | 'blue' | 'emerald' | 'indigo' | 'rose';
+export type TextSizeMode = 'normal' | 'large';
+export type AccentColorId =
+  | 'teal'
+  | 'blue'
+  | 'emerald'
+  | 'indigo'
+  | 'rose'
+  | 'amber'
+  | 'violet'
+  | 'slate';
+
+const TEXT_SIZE_KEY = 'lumetaro_text_size';
 
 export const ACCENT_THEMES: Array<{
   id: AccentColorId;
@@ -28,7 +39,20 @@ export const ACCENT_THEMES: Array<{
   { id: 'emerald', label: 'Emerald', hex: '#059669', rgb: '5 150 105', softRgb: '236 253 245' },
   { id: 'indigo', label: 'Indigo', hex: '#4F46E5', rgb: '79 70 229', softRgb: '238 242 255' },
   { id: 'rose', label: 'Crimson', hex: '#BE123C', rgb: '190 18 60', softRgb: '255 241 242' },
+  { id: 'amber', label: 'Warm Amber', hex: '#D97706', rgb: '217 119 6', softRgb: '255 251 235' },
+  { id: 'violet', label: 'Royal Violet', hex: '#7C3AED', rgb: '124 58 237', softRgb: '245 243 255' },
+  { id: 'slate', label: 'Classic Slate', hex: '#334155', rgb: '51 65 85', softRgb: '241 245 249' },
 ];
+
+export function getInitialTextSize(): TextSizeMode {
+  const saved = localStorage.getItem(TEXT_SIZE_KEY);
+  return saved === 'large' ? 'large' : 'normal';
+}
+
+export function applyTextSize(mode: TextSizeMode): void {
+  localStorage.setItem(TEXT_SIZE_KEY, mode);
+  document.documentElement.classList.toggle('text-size-lg', mode === 'large');
+}
 
 export function getInitialTheme(): ThemeMode {
   const saved = localStorage.getItem(THEME_KEY);

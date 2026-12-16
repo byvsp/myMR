@@ -13,8 +13,10 @@ import { listSavedMRFiles } from './lib/googleDrive';
 import { getLocalDraft, saveLocalDraft, saveLocalProfile } from './lib/db';
 import {
   applyAccentColor,
+  applyTextSize,
   applyTheme,
   getInitialAccentColor,
+  getInitialTextSize,
   getInitialTheme,
   getOrInitFirstUsedAt,
   type AccentColorId,
@@ -88,6 +90,10 @@ export const App: React.FC = () => {
   useEffect(() => {
     applyAccentColor(accentColor);
   }, [accentColor]);
+
+  useEffect(() => {
+    applyTextSize(getInitialTextSize());
+  }, []);
 
   // Persist current route/step in sessionStorage & push browser history so trackpad Back/Forward stays inside the app
   const navigateTo = useCallback(

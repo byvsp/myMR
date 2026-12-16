@@ -1,5 +1,5 @@
 import type { MonthlyReturnData, SavedMRPair } from '../types/mr';
-import { ensureDriveAccessToken } from './firebase';
+import { clearStoredDriveAccessToken, ensureDriveAccessToken } from './firebase';
 
 const FOLDER_NAME = 'Lumetaro - MR forms';
 const DRIVE_FILES_URL = 'https://www.googleapis.com/drive/v3/files';
@@ -19,6 +19,12 @@ async function driveFetch(url: string, options: RequestInit = {}): Promise<Respo
   headers.set('Authorization', `Bearer ${token}`);
   const response = await fetch(url, { ...options, headers });
   if (!response.ok) {
+    if (response.status === 401) {
+      clearStoredDriveAccessToken();
+      throw new Error(
+        'Google Drive session expired (401). Please click "Reconnect Google Drive" and try again.'
+      );
+    }
     const errText = await response.text().catch(() => response.statusText);
     throw new Error(`Google Drive API error (${response.status}): ${errText}`);
   }
@@ -324,4 +330,23 @@ export async function downloadDrivePdfBlob(fileId: string, fileName: string): Pr
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+}
+
+/**
+ * Moves saved PDF and/or editable JSON files in Google Drive to Trash.
+ */
+export async function trashSavedMRFiles(
+  pdfFileId?: string,
+  jsonFileId?: string
+): Promise<void> {
+  const ids = [pdfFileId, jsonFileId].filter((id): id is string => Boolean(id));
+  await Promise.all(
+    ids.map((id) =>
+      driveFetch(`${DRIVE_FILES_URL}/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trashed: true }),
+      })
+    )
+  );
 }

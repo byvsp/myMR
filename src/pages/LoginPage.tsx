@@ -31,7 +31,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess }) => {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden bg-gradient-to-br from-[#EAF3F7] via-[#CFE5EC] to-[#287B83] px-4">
+    <div className="relative flex min-h-screen w-full flex-col items-center justify-between overflow-hidden bg-gradient-to-br from-softblue via-softblue to-teal/75 px-4 py-8 dark:from-slate-950 dark:via-slate-900 dark:to-slate-800">
+      <div className="hidden sm:block" />
       {/* Subtle layered translucent abstract paper-cut wave SVG shapes */}
       <svg
         className="pointer-events-none absolute inset-0 h-full w-full"
@@ -57,24 +58,22 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess }) => {
       </svg>
 
       {/* Centered Single Frosted-Glass Card */}
-      <div className="relative z-10 w-full max-w-md rounded-3xl border border-white/60 bg-white/80 p-10 text-center shadow-2xl backdrop-blur-xl">
-        {/* 1. Minimalist teal open-book SVG icon */}
-        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EAF3F7] shadow-sm">
+      <div className="relative z-10 w-full max-w-md rounded-3xl border border-white/60 bg-white/80 p-10 text-center shadow-2xl backdrop-blur-xl dark:border-slate-700/70 dark:bg-slate-900/85">
+        {/* 1. Minimalist accent-aware open-book SVG icon */}
+        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-softblue shadow-sm dark:bg-slate-800">
           <svg
-            className="h-8 w-8"
+            className="h-8 w-8 stroke-teal"
             viewBox="0 0 48 48"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
             <path
               d="M8 12C8 10.3431 9.34315 9 11 9H21C22.6569 9 24 10.3431 24 12V37C24 35.3431 22.6569 34 21 34H11C9.34315 34 8 35.3431 8 37V12Z"
-              stroke="#287B83"
               strokeWidth="2.8"
               strokeLinejoin="round"
             />
             <path
               d="M40 12C40 10.3431 38.6569 9 37 9H27C25.3431 9 24 10.3431 24 12V37C24 35.3431 25.3431 34 27 34H37C38.6569 34 40 35.3431 40 37V12Z"
-              stroke="#287B83"
               strokeWidth="2.8"
               strokeLinejoin="round"
             />
@@ -82,23 +81,30 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess }) => {
         </div>
 
         {/* 2. Application Title */}
-        <p className="text-lg font-semibold tracking-tight text-[#183D50]">Lumetaro</p>
+        <p className="text-lg font-semibold tracking-tight text-navy dark:text-slate-100">
+          Lumetaro
+        </p>
 
         {/* 3. Main Heading */}
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-[#183D50]">
+        <h1 className="mt-4 text-3xl font-bold tracking-tight text-navy dark:text-white">
           Welcome Back
         </h1>
 
         {/* 4. Supporting Text */}
-        <p className="mt-1.5 text-sm text-[#71828C]">Sign in to continue</p>
+        <p className="mt-1.5 text-sm text-[#71828C] dark:text-slate-400">
+          Sign in to continue
+        </p>
 
         {/* 5. Subtle Pill Badge */}
-        <div className="mt-5 inline-flex items-center rounded-full border border-[#287B83]/30 bg-[#EAF3F7] px-3.5 py-1.5 text-xs font-medium text-[#183D50]">
-          Easily digitize &amp; print your Monthly Return (MR) form
+        <div className="mt-5 inline-flex flex-col items-center rounded-2xl border border-teal/30 bg-softblue px-4 py-2 text-xs font-medium text-navy dark:border-teal/40 dark:bg-slate-800 dark:text-slate-200">
+          <span>Easily digitize &amp; print your Monthly Return (MR) form</span>
+          <span className="mt-1.5 text-[11px] text-teal font-tamil dark:text-teal/90">
+            மாதாந்திர அறிக்கை (MR) டிஜிட்டல் படிவம்
+          </span>
         </div>
 
         {error && (
-          <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-left text-xs text-red-700">
+          <div className="mt-5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-left text-xs text-red-700 dark:border-red-900 dark:bg-red-950/60 dark:text-red-300">
             {error}
           </div>
         )}
@@ -108,10 +114,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess }) => {
           type="button"
           onClick={handleGoogleSignIn}
           disabled={loading}
-          className="mt-7 flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-semibold text-[#183D50] shadow-sm transition hover:bg-slate-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-7 flex w-full items-center justify-center gap-3 rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-semibold text-[#183D50] shadow-sm transition hover:bg-slate-50 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
         >
-          {/* Official multicolored Google 'G' logo */}
-          <svg className="h-5 w-5" viewBox="0 0 24 24">
+          {loading ? (
+            <span className="h-5 w-5 animate-spin rounded-full border-2 border-teal border-t-transparent" />
+          ) : (
+            <svg className="h-5 w-5" viewBox="0 0 24 24">
             <path
               fill="#4285F4"
               d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
@@ -129,14 +137,28 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess }) => {
               d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
             />
           </svg>
+          )}
           <span>{loading ? 'Signing in...' : 'Continue with Google'}</span>
         </button>
 
-        {/* 7. Bottom Caption */}
-        <p className="mt-6 text-xs text-[#71828C]">
-          Your account keeps your records private.
-        </p>
+        {/* 7. Bottom Caption (Two lines: English & Tamil) */}
+        <div className="mt-6 space-y-1 text-xs text-[#71828C] font-tamil dark:text-slate-400">
+          <p>Your account keeps your records private.</p>
+          <p>உங்கள் பதிவுகள் பாதுகாப்பானவை.</p>
+        </div>
       </div>
+
+      {/* Footer Note: Single Google Account Reminder */}
+      <footer className="relative z-10 mt-6 w-fit max-w-[95vw] rounded-2xl border border-white/50 bg-white/75 px-6 py-2.5 text-center text-[11px] text-[#183D50] shadow-sm backdrop-blur-md font-tamil dark:border-slate-700/70 dark:bg-slate-900/75 dark:text-slate-200">
+        <p className="font-medium md:whitespace-nowrap">
+          Note: Always sign in with the same Google account — your school details and saved MR files
+          belong only to that account.
+        </p>
+        <p className="mt-1 text-[10.5px] text-[#183D50]/90 md:whitespace-nowrap dark:text-slate-300">
+          குறிப்பு: எப்போதும் ஒரே Google கணக்கைப் பயன்படுத்தவும் — உங்கள் பள்ளி விவரங்கள் மற்றும்
+          சேமிக்கப்பட்ட MR கோப்புகள் அந்தக் கணக்கில் மட்டுமே சேமிக்கப்படும்.
+        </p>
+      </footer>
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Keyboard, CheckCircle2, Globe } from 'lucide-react';
 import {
   getTamilOskEnabled,
@@ -17,6 +17,35 @@ export const CommonTypingBar: React.FC<CommonTypingBarProps> = ({ saveStatusText
   const [uiLang, setUiLang] = useUiLang();
   const [oskEnabled, setOskEnabled] = useState<boolean>(() => getTamilOskEnabled());
   const [showOsk, setShowOsk] = useState(false);
+  const oskWrapRef = useRef<HTMLDivElement>(null);
+  const oskToggleRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!showOsk) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowOsk(false);
+    };
+    const onMouseDown = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
+      if (
+        oskWrapRef.current?.contains(target) ||
+        oskToggleRef.current?.contains(target) ||
+        target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT'
+      ) {
+        return;
+      }
+      setShowOsk(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onMouseDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onMouseDown);
+    };
+  }, [showOsk]);
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -79,6 +108,7 @@ export const CommonTypingBar: React.FC<CommonTypingBarProps> = ({ saveStatusText
 
           {oskEnabled && (
             <button
+              ref={oskToggleRef}
               type="button"
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => setShowOsk((prev) => !prev)}
@@ -105,7 +135,11 @@ export const CommonTypingBar: React.FC<CommonTypingBarProps> = ({ saveStatusText
         </div>
       </div>
 
-      {oskEnabled && showOsk && <TamilVirtualKeyboard onClose={() => setShowOsk(false)} />}
+      {oskEnabled && showOsk && (
+        <div ref={oskWrapRef}>
+          <TamilVirtualKeyboard onClose={() => setShowOsk(false)} />
+        </div>
+      )}
     </>
   );
 };
