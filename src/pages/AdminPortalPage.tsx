@@ -46,21 +46,6 @@ interface AdminPortalPageProps {
   onSignOut: () => Promise<void>;
 }
 
-interface GitHubRunInfo {
-  id: number;
-  name: string;
-  status: string;
-  conclusion: string | null;
-  html_url: string;
-  head_sha: string;
-}
-
-interface GitHubRepoInfo {
-  full_name: string;
-  pushed_at: string;
-  html_url: string;
-}
-
 interface DrilldownModalState {
   title: string;
   subtitle: string;
@@ -98,9 +83,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [drilldown, resetTarget, resetting]);
 
-  const githubRepo = (import.meta.env.VITE_GITHUB_REPO || 'vspranavtest/lumetaro-mr').trim();
-  const [repoInfo, setRepoInfo] = useState<GitHubRepoInfo | null>(null);
-  const [ghRuns, setGhRuns] = useState<GitHubRunInfo[]>([]);
+  const githubRepo = (import.meta.env.VITE_GITHUB_REPO || 'byvsp/myMR').trim();
 
   const fbInfo = useMemo(() => getFirebaseRuntimeInfo(), []);
 
@@ -126,29 +109,9 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
     }
   }, []);
 
-  const loadGitHubStatus = useCallback(async () => {
-    if (!githubRepo) return;
-    try {
-      const [repoRes, runsRes] = await Promise.all([
-        fetch(`https://api.github.com/repos/${githubRepo}`),
-        fetch(`https://api.github.com/repos/${githubRepo}/actions/runs?per_page=1`),
-      ]);
-      if (repoRes.ok) {
-        setRepoInfo((await repoRes.json()) as GitHubRepoInfo);
-      }
-      if (runsRes.ok) {
-        const runsJson = (await runsRes.json()) as { workflow_runs?: GitHubRunInfo[] };
-        setGhRuns(runsJson.workflow_runs || []);
-      }
-    } catch {
-      // ignore offline
-    }
-  }, [githubRepo]);
-
   useEffect(() => {
     loadTeachers();
-    loadGitHubStatus();
-  }, [loadTeachers, loadGitHubStatus]);
+  }, [loadTeachers]);
 
   const isRecordHidden = useCallback(
     (rec: AdminTeacherRecord) => {
@@ -334,7 +297,6 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
 
   const firebaseConsoleBase = `https://console.firebase.google.com/project/${fbInfo.projectId}`;
   const avatarSrc = profile.ownerPhotoDataUrl || user.photoURL || '';
-  const latestRun = ghRuns[0];
 
   return (
     <div className="relative flex min-h-screen flex-col bg-softblue dark:bg-slate-950">
@@ -446,28 +408,14 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
               <GitBranch className="h-4 w-4 text-teal" />
               <span className="font-bold text-slate-900 dark:text-white">GitHub:</span>
               <a
-                href={repoInfo?.html_url || `https://github.com/${githubRepo}`}
+                href={`https://github.com/${githubRepo}`}
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-0.5 font-semibold text-teal hover:underline"
               >
-                {repoInfo?.full_name || githubRepo}
+                {githubRepo}
                 <ExternalLink className="h-2.5 w-2.5" />
               </a>
-              {latestRun && (
-                <a
-                  href={latestRun.html_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                    latestRun.conclusion === 'success'
-                      ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'
-                      : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
-                  }`}
-                >
-                  {latestRun.conclusion || latestRun.status}
-                </a>
-              )}
             </div>
           </div>
 
@@ -475,7 +423,6 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
             type="button"
             onClick={() => {
               loadTeachers();
-              loadGitHubStatus();
             }}
             className="shrink-0 border-l border-slate-200 pl-4 text-xs font-semibold text-teal hover:underline dark:border-slate-700"
           >

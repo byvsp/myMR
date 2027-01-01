@@ -1,0 +1,17 @@
+# Always revalidate HTML, PWA manifest, and service worker so updates roll out immediately
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/sw.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/workbox-*.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/manifest.webmanifest
+  Content-Type: application/manifest+json
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Long-term immutable cache for Vite's content-hashed bundles
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
