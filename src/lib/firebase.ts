@@ -70,8 +70,8 @@ googleProvider.setCustomParameters({
   prompt: 'select_account',
 });
 
-const DRIVE_TOKEN_KEY = 'lumetaro_drive_access_token';
-const DRIVE_TOKEN_EXPIRY_KEY = 'lumetaro_drive_token_expiry';
+const DRIVE_TOKEN_KEY = 'mymr_drive_access_token';
+const DRIVE_TOKEN_EXPIRY_KEY = 'mymr_drive_token_expiry';
 
 export function storeDriveAccessToken(token: string): void {
   sessionStorage.setItem(DRIVE_TOKEN_KEY, token);
@@ -269,7 +269,7 @@ export async function deleteTeacherProfileForAdmin(uid: string): Promise<void> {
   await deleteDoc(doc(firestore, 'teachers', uid));
 }
 
-const ADMIN_HIDDEN_LOCAL_KEY = 'lumetaro_admin_hidden_teachers';
+const ADMIN_HIDDEN_LOCAL_KEY = 'mymr_admin_hidden_teachers';
 
 /**
  * Loads admin-hidden teacher timestamps (`uid -> hiddenAt ISO`).

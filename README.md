@@ -13,7 +13,7 @@ A simple web page that helps teachers complete their Tamil Nadu Monthly Return (
 
 ## Where files are saved
 
-Drafts are kept in the browser on the device where they were created. Completed returns are saved to the signed-in teacher's Google Drive, in the **Lumetaro - MR forms** folder. Each return includes a printable PDF and an editable JSON data file.
+Drafts are kept in the browser on the device where they were created. Completed returns are saved to the signed-in teacher's Google Drive, in the **myMR - MR forms** folder. Each return includes a printable PDF and an editable JSON data file.
 
 ## Website URL
 

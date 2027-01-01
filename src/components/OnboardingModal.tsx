@@ -77,7 +77,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-7 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
         <div className="flex items-center gap-2 text-teal">
           <Sparkles className="h-5 w-5" />
-          <span className="text-xs font-bold uppercase tracking-wider">Welcome to Lumetaro</span>
+          <span className="text-xs font-bold uppercase tracking-wider">Welcome to myMR</span>
         </div>
         <h2 className="mt-1 text-xl font-bold text-navy dark:text-white">
           Set Up Your Teacher Profile

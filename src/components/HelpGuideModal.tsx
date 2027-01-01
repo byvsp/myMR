@@ -126,8 +126,8 @@ export const HelpGuideModal: React.FC<HelpGuideModalProps> = ({
                 <FolderOpen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-teal" />
                 <span>
                   {isTa
-                    ? 'இறுதியில் "Google Drive-ல் சேமி" என்பதை அழுத்தினால், உங்கள் Google Drive-ல் "Lumetaro - MR forms" என்ற கோப்புறையில் இறுதி PDF மற்றும் திருத்தக்கூடிய கோப்பு (JSON) சேமிக்கப்படும்.'
-                    : 'When finished, clicking "Save to Google Drive" saves both your final PDF and editable data file inside the "Lumetaro - MR forms" folder in your Google Drive.'}
+                    ? 'இறுதியில் "Google Drive-ல் சேமி" என்பதை அழுத்தினால், உங்கள் Google Drive-ல் "myMR - MR forms" என்ற கோப்புறையில் இறுதி PDF மற்றும் திருத்தக்கூடிய கோப்பு (JSON) சேமிக்கப்படும்.'
+                    : 'When finished, clicking "Save to Google Drive" saves both your final PDF and editable data file inside the "myMR - MR forms" folder in your Google Drive.'}
                 </span>
               </li>
             </ul>

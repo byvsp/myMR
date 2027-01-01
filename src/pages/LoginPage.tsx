@@ -82,7 +82,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess }) => {
 
         {/* 2. Application Title */}
         <p className="text-lg font-semibold tracking-tight text-navy dark:text-slate-100">
-          Lumetaro
+          myMR
         </p>
 
         {/* 3. Main Heading */}

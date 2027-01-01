@@ -204,7 +204,7 @@ export const PreviewAndPrintPage: React.FC<PreviewAndPrintPageProps> = ({
       };
       onSavedToDrive(updatedData, true);
       setSavedSuccess(
-        `Saved ${result.pdfFileName} & ${result.jsonFileName} to "Lumetaro - MR forms" in Google Drive!`
+        `Saved ${result.pdfFileName} & ${result.jsonFileName} to "myMR - MR forms" in Google Drive!`
       );
       setPostSavePrompt({
         pdfUrl: result.pdfWebViewLink,
@@ -438,7 +438,7 @@ export const PreviewAndPrintPage: React.FC<PreviewAndPrintPageProps> = ({
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
               <h3 className="text-sm font-bold text-slate-900 font-tamil dark:text-white">
-                Save to Google Drive (Lumetaro - MR forms)
+                Save to Google Drive (myMR - MR forms)
               </h3>
               <button
                 type="button"

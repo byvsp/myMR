@@ -10,8 +10,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png'],
       manifest: {
-        name: 'Lumetaro — Monthly Return (MR) Digital Form',
-        short_name: 'Lumetaro',
+        name: 'myMR — Monthly Return (MR) Digital Form',
+        short_name: 'myMR',
         description:
           'Digitize, manage, store, and print Monthly Return (MR) forms onto 4 Legal pages offline-first.',
         theme_color: '#287B83',

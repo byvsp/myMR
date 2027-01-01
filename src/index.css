@@ -160,7 +160,7 @@ textarea:focus {
 }
 
 /* Subtle modal entrance animation */
-@keyframes lumetaroModalIn {
+@keyframes mymrModalIn {
   from {
     opacity: 0;
     transform: translateY(6px) scale(0.985);
@@ -172,7 +172,7 @@ textarea:focus {
 }
 
 .fixed.inset-0 > div {
-  animation: lumetaroModalIn 160ms ease-out;
+  animation: mymrModalIn 160ms ease-out;
 }
 
 /* Slim accent-tinted custom scrollbars */

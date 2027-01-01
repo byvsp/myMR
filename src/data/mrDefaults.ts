@@ -351,7 +351,7 @@ export function rolloverMRToNextMonth(prev: MonthlyReturnData): MonthlyReturnDat
     year: String(nextYear),
     podhu: {
       ...prev.podhu,
-      workingDaysThisMonth: 0,
+      workingDaysThisMonth: '',
       beoVisitDate: '',
       auditDate: '',
     },

@@ -29,7 +29,7 @@ import {
   type ThemeMode,
 } from '../lib/usageAndTheme';
 import { ensureDriveAccessToken, getStoredDriveAccessToken } from '../lib/firebase';
-import { getOrCreateLumetaroFolder } from '../lib/googleDrive';
+import { getOrCreateMyMRFolder } from '../lib/googleDrive';
 import { TamilPhoneticInput } from '../components/TamilPhoneticInput';
 import { CommonTypingBar } from '../components/CommonTypingBar';
 import { BackgroundIllustrations } from '../components/BackgroundIllustrations';
@@ -70,8 +70,8 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
   const [driveMessage, setDriveMessage] = useState<string>(
     getStoredDriveAccessToken()
       ? uiLang === 'ta'
-        ? 'Google Drive இணைப்பு செயல்பாட்டில் உள்ளது (Lumetaro - MR forms).'
-        : 'Google Drive session is active (folder: Lumetaro - MR forms).'
+        ? 'Google Drive இணைப்பு செயல்பாட்டில் உள்ளது (myMR - MR forms).'
+        : 'Google Drive session is active (folder: myMR - MR forms).'
       : uiLang === 'ta'
       ? 'Drive இணைப்பு புதுப்பிக்கப்பட வேண்டும். Verify என்பதை அழுத்தவும்.'
       : 'Drive access token expired or not active in this tab. Click Verify to reconnect.'
@@ -126,12 +126,12 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
     setDriveStatus('checking');
     try {
       await ensureDriveAccessToken();
-      await getOrCreateLumetaroFolder();
+      await getOrCreateMyMRFolder();
       setDriveStatus('connected');
       setDriveMessage(
         uiLang === 'ta'
-          ? 'இணைக்கப்பட்டது! "Lumetaro - MR forms" கோப்புறை தயாராக உள்ளது.'
-          : 'Connected! Folder "Lumetaro - MR forms" is ready in your Google Drive.'
+          ? 'இணைக்கப்பட்டது! "myMR - MR forms" கோப்புறை தயாராக உள்ளது.'
+          : 'Connected! Folder "myMR - MR forms" is ready in your Google Drive.'
       );
     } catch (err: unknown) {
       setDriveStatus('needs_auth');

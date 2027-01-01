@@ -1,7 +1,7 @@
 import type { MonthlyReturnData, SavedMRPair } from '../types/mr';
 import { clearStoredDriveAccessToken, ensureDriveAccessToken } from './firebase';
 
-const FOLDER_NAME = 'Lumetaro - MR forms';
+const FOLDER_NAME = 'myMR - MR forms';
 const DRIVE_FILES_URL = 'https://www.googleapis.com/drive/v3/files';
 const DRIVE_UPLOAD_URL = 'https://www.googleapis.com/upload/drive/v3/files';
 
@@ -31,7 +31,7 @@ async function driveFetch(url: string, options: RequestInit = {}): Promise<Respo
   return response;
 }
 
-export async function getOrCreateLumetaroFolder(): Promise<string> {
+export async function getOrCreateMyMRFolder(): Promise<string> {
   const query = encodeURIComponent(
     `name = '${FOLDER_NAME}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false`
   );
@@ -106,7 +106,7 @@ function parseMRFilename(
 }
 
 export async function listSavedMRFiles(): Promise<SavedMRPair[]> {
-  const folderId = await getOrCreateLumetaroFolder();
+  const folderId = await getOrCreateMyMRFolder();
   const query = encodeURIComponent(`'${folderId}' in parents and trashed = false`);
   const fields = encodeURIComponent('files(id,name,mimeType,modifiedTime,webContentLink)');
   const res = await driveFetch(
@@ -162,10 +162,10 @@ async function findExistingFileInFolder(folderId: string, fileName: string): Pro
 
 /**
  * Ensures any collision in Google Drive creates a unique suffix (_1, _2, ...)
- * so previous files in "Lumetaro - MR forms" are never overwritten or lost.
+ * so previous files in "myMR - MR forms" are never overwritten or lost.
  */
 async function resolveUniqueBaseName(folderId: string, desiredBaseName: string): Promise<string> {
-  const cleanBase = sanitizeFileSegment(desiredBaseName) || 'Lumetaro_MR';
+  const cleanBase = sanitizeFileSegment(desiredBaseName) || 'myMR_MR';
   let candidate = cleanBase;
   let counter = 1;
   while (counter <= 50) {
@@ -197,7 +197,7 @@ async function createOrPatchFile(
     metadata.parents = [folderId];
   }
 
-  const boundary = '-------lumetaro_multipart_boundary';
+  const boundary = '-------mymr_multipart_boundary';
   const metaPart =
     `--${boundary}\r\n` +
     `Content-Type: application/json; charset=UTF-8\r\n\r\n` +
@@ -237,7 +237,7 @@ export async function saveMRToDrive(
   pdfFileName: string;
   jsonFileName: string;
 }> {
-  const folderId = await getOrCreateLumetaroFolder();
+  const folderId = await getOrCreateMyMRFolder();
   const desiredBase = customBaseName?.trim() || buildDefaultMRBaseName(mrData);
   const uniqueBase = await resolveUniqueBaseName(folderId, desiredBase);
 
@@ -283,7 +283,7 @@ export async function saveMRToDrive(
 export async function saveMRJsonOnlyToDrive(
   mrData: MonthlyReturnData
 ): Promise<{ jsonFileId: string; jsonFileName: string }> {
-  const folderId = await getOrCreateLumetaroFolder();
+  const folderId = await getOrCreateMyMRFolder();
   const baseName = sanitizeFileSegment(
     mrData.customFileName || buildDefaultMRBaseName(mrData)
   );

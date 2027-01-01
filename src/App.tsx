@@ -33,7 +33,7 @@ import { OnboardingModal } from './components/OnboardingModal';
 
 type Screen = 'admin' | 'dashboard' | 'profile' | 'wizard' | 'preview';
 
-const NAV_SESSION_KEY = 'lumetaro_nav_state';
+const NAV_SESSION_KEY = 'mymr_nav_state';
 
 function buildHash(screen: Screen, wizardStep: number): string {
   if (screen === 'wizard') return `#wizard/${wizardStep}`;
@@ -254,7 +254,7 @@ export const App: React.FC = () => {
   if (!authReady) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-softblue text-sm font-medium text-navy dark:bg-slate-950 dark:text-slate-200">
-        Loading Lumetaro...
+        Loading myMR...
       </div>
     );
   }

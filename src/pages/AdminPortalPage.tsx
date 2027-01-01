@@ -288,7 +288,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `lumetaro_teachers_analytics_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `mymr_teachers_analytics_${new Date().toISOString().slice(0, 10)}.csv`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -310,7 +310,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
               <ShieldCheck className="h-5 w-5" />
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-lg font-bold text-slate-900 dark:text-white">Lumetaro</span>
+              <span className="text-lg font-bold text-slate-900 dark:text-white">myMR</span>
               <span className="rounded-full bg-teal/15 px-2.5 py-0.5 text-[11px] font-bold text-teal">
                 Admin Portal
               </span>
@@ -435,7 +435,7 @@ export const AdminPortalPage: React.FC<AdminPortalPageProps> = ({
           <div className="rounded-2xl border border-slate-200 bg-white/95 p-5 shadow-sm backdrop-blur dark:border-slate-800 dark:bg-slate-900/95">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                Teachers Using Lumetaro
+                Teachers Using myMR
               </span>
               <Users className="h-5 w-5 text-teal" />
             </div>

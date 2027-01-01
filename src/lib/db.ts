@@ -19,13 +19,13 @@ export interface LocalSalaryRecord {
   updatedAt: string;
 }
 
-class LumetaroDB extends Dexie {
+class MyMRDB extends Dexie {
   profiles!: Table<CachedProfileRecord, string>;
   drafts!: Table<LocalDraftRecord, string>;
   salaries!: Table<LocalSalaryRecord, string>;
 
   constructor() {
-    super('LumetaroLocalDB');
+    super('myMRLocalDB');
     this.version(2).stores({
       profiles: 'uid, cachedAt',
       drafts: 'key, updatedAt',
@@ -34,7 +34,7 @@ class LumetaroDB extends Dexie {
   }
 }
 
-export const db = new LumetaroDB();
+export const db = new MyMRDB();
 
 export async function getLocalProfile(uid: string): Promise<SchoolProfile | null> {
   const record = await db.profiles.get(uid);

@@ -1,15 +1,15 @@
 import { useEffect, useState } from 'react';
 import type { UsageStats } from '../types/mr';
 
-const THEME_KEY = 'lumetaro_theme';
-const ACCENT_KEY = 'lumetaro_accent_color';
-const TAMIL_OSK_KEY = 'lumetaro_tamil_osk';
-const UI_LANG_KEY = 'lumetaro_ui_lang';
-const TYPING_LANG_KEY = 'lumetaro_typing_lang';
+const THEME_KEY = 'mymr_theme';
+const ACCENT_KEY = 'mymr_accent_color';
+const TAMIL_OSK_KEY = 'mymr_tamil_osk';
+const UI_LANG_KEY = 'mymr_ui_lang';
+const TYPING_LANG_KEY = 'mymr_typing_lang';
 
-export const TAMIL_OSK_EVENT = 'lumetaro-osk-change';
-export const UI_LANG_EVENT = 'lumetaro-ui-lang-change';
-export const TYPING_LANG_EVENT = 'lumetaro-typing-lang-change';
+export const TAMIL_OSK_EVENT = 'mymr-osk-change';
+export const UI_LANG_EVENT = 'mymr-ui-lang-change';
+export const TYPING_LANG_EVENT = 'mymr-typing-lang-change';
 
 export type ThemeMode = 'light' | 'dark';
 export type UiLang = 'ta' | 'en';
@@ -25,7 +25,7 @@ export type AccentColorId =
   | 'violet'
   | 'slate';
 
-const TEXT_SIZE_KEY = 'lumetaro_text_size';
+const TEXT_SIZE_KEY = 'mymr_text_size';
 
 export const ACCENT_THEMES: Array<{
   id: AccentColorId;
@@ -132,7 +132,7 @@ export function useTypingLang(): [TypingLang, (lang: TypingLang) => void] {
 }
 
 function usageKey(uid: string): string {
-  return `lumetaro_usage_${uid}`;
+  return `mymr_usage_${uid}`;
 }
 
 export function getOrInitFirstUsedAt(uid: string): UsageStats {

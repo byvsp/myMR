@@ -327,7 +327,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 />
               </svg>
             </div>
-            <span className="text-lg font-bold text-slate-900 dark:text-white">Lumetaro</span>
+            <span className="text-lg font-bold text-slate-900 dark:text-white">myMR</span>
           </div>
 
           <div className="flex items-center gap-2.5">
@@ -336,7 +336,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               <button
                 type="button"
                 onClick={handleInstallApp}
-                title={uiLang === 'ta' ? 'செயலியாக நிறுவு' : 'Install Lumetaro App'}
+                title={uiLang === 'ta' ? 'செயலியாக நிறுவு' : 'Install myMR App'}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-teal/40 bg-teal/10 px-3 py-1.5 text-xs font-semibold text-teal hover:bg-teal hover:text-white transition"
               >
                 <Smartphone className="h-3.5 w-3.5" />
@@ -566,7 +566,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   <p className="text-[11px] text-slate-700 dark:text-slate-400">
                     Google Drive:{' '}
                     <code className="rounded bg-softblue px-1.5 py-0.5 text-[10px] font-semibold text-navy dark:bg-slate-800 dark:text-slate-200">
-                      Lumetaro - MR forms
+                      myMR - MR forms
                     </code>
                   </p>
                 </div>
@@ -649,8 +649,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             {!loadingDrive && savedReturns.length === 0 && !hasLocalDraft && !driveError ? (
               <div className="py-10 text-center text-xs text-slate-700 font-tamil dark:text-slate-400">
                 {uiLang === 'ta'
-                  ? 'Lumetaro - MR forms கோப்புறையில் சேமிக்கப்பட்ட அறிக்கைகள் இன்னும் இல்லை.'
-                  : 'No saved MR returns found in Lumetaro - MR forms yet.'}
+                  ? 'myMR - MR forms கோப்புறையில் சேமிக்கப்பட்ட அறிக்கைகள் இன்னும் இல்லை.'
+                  : 'No saved MR returns found in myMR - MR forms yet.'}
               </div>
             ) : (
               <div className="mt-3 overflow-x-auto">
@@ -1002,7 +1002,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               <div className="flex items-center gap-2">
                 <Smartphone className="h-4 w-4 text-teal" />
                 <h3 className="text-sm font-bold text-slate-900 font-tamil dark:text-white">
-                  {uiLang === 'ta' ? 'Lumetaro செயலியாக நிறுவுக' : 'Install Lumetaro as an App'}
+                  {uiLang === 'ta' ? 'myMR செயலியாக நிறுவுக' : 'Install myMR as an App'}
                 </h3>
               </div>
               <button
@@ -1015,8 +1015,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
             <p className="mt-3 text-xs leading-relaxed text-slate-700 font-tamil dark:text-slate-300">
               {uiLang === 'ta'
-                ? 'உங்கள் உலாவியின் முகவரிப் பட்டியில் (Address bar) உள்ள "Install" (⊕) ஐகானை அல்லது மெனு → "Install Lumetaro / Add to Home Screen" என்பதைத் தேர்வு செய்யவும். (HTTPS நேரடி இணையதளத்தில் தானியங்கி நிறுவல் பொத்தான் நேரடியாக வேலை செய்யும்.)'
-                : 'Click the Install (⊕) icon in your Chrome/Edge address bar, or open the browser menu → "Install Lumetaro" / "Add to Home Screen". (One-click auto prompt activates on the live HTTPS site.)'}
+                ? 'உங்கள் உலாவியின் முகவரிப் பட்டியில் (Address bar) உள்ள "Install" (⊕) ஐகானை அல்லது மெனு → "Install myMR / Add to Home Screen" என்பதைத் தேர்வு செய்யவும். (HTTPS நேரடி இணையதளத்தில் தானியங்கி நிறுவல் பொத்தான் நேரடியாக வேலை செய்யும்.)'
+                : 'Click the Install (⊕) icon in your Chrome/Edge address bar, or open the browser menu → "Install myMR" / "Add to Home Screen". (One-click auto prompt activates on the live HTTPS site.)'}
             </p>
             <div className="mt-4 flex justify-end">
               <button

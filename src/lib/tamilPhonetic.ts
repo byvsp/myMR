@@ -392,7 +392,7 @@ export async function fetchGoogleTamilCandidates(
   try {
     const url =
       `https://inputtools.google.com/request?text=${encodeURIComponent(word)}` +
-      `&itc=ta-t-i0-und&num=5&cp=0&cs=1&ie=utf-8&oe=utf-8&app=lumetaro`;
+      `&itc=ta-t-i0-und&num=5&cp=0&cs=1&ie=utf-8&oe=utf-8&app=mymr`;
     const res = await fetch(url, { signal });
     if (!res.ok) {
       return getTamilCandidates(word);
